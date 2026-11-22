@@ -586,6 +586,9 @@ function openCheckoutModal(kode, initialQty = 1) {
   };
   document.getElementById("chkVoucherInput").value = "";
   document.getElementById("chkVoucherStatus").textContent = "";
+  if (document.getElementById("chkAdminNote")) {
+    document.getElementById("chkAdminNote").value = "";
+  }
   showCheckoutStep("stepConfirm");
   updateCheckoutSummaryUI();
   openModal("checkoutModal");
@@ -721,6 +724,7 @@ async function createQrisOrder() {
         qty: STORE.checkout.qty,
         voucher_code: STORE.checkout.voucherCode || null,
         telegram_id: document.getElementById("chkBuyerNote").value.trim(),
+        catatan: document.getElementById("chkAdminNote")?.value.trim() || null,
       }),
     });
     const data = await res.json();
