@@ -352,7 +352,17 @@
               >
                 −
               </button>
-              <span id="chkQtyVal" class="qty-val mono">1</span>
+              <input
+                type="number"
+                id="chkQtyVal"
+                class="qty-val mono"
+                value="1"
+                min="1"
+                inputmode="numeric"
+                aria-label="Jumlah beli"
+                onchange="setCheckoutQty(Number(this.value || 1))"
+                onkeydown="if (event.key === 'Enter') { this.blur(); }"
+              />
               <button
                 type="button"
                 id="btnQtyPlus"
@@ -364,6 +374,7 @@
               </button>
             </div>
           </div>
+          <div id="chkQtyPresets" class="qty-presets" hidden></div>
 
           <div class="field">
             <label for="chkVoucherInput">Kode voucher (opsional)</label>

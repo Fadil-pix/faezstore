@@ -521,16 +521,25 @@ function addToCart(kode) {
   toast(`${p.nama} ditambahkan ke keranjang`);
 }
 
-function changeCartQty(kode, delta) {
+function setCartQty(kode, nextQty) {
   const item = STORE.cart.find((i) => i.kode === kode);
   const p = STORE.products.find((x) => x.kode === kode);
   if (!item || !p) return;
-  const next = item.qty + delta;
-  if (next < 1) return;
-  if (next > p.stok) return toast(`Maksimal sesuai stok ready (${p.stok})`);
+  let next = Math.floor(Number(nextQty) || 1);
+  if (next < 1) next = 1;
+  if (next > p.stok) {
+    next = p.stok;
+    toast(`Maksimal sesuai stok ready (${p.stok})`);
+  }
   item.qty = next;
   saveCart();
   openCartModal();
+}
+
+function changeCartQty(kode, delta) {
+  const item = STORE.cart.find((i) => i.kode === kode);
+  if (!item) return;
+  setCartQty(kode, item.qty + delta);
 }
 
 function openCartModal() {
@@ -553,7 +562,7 @@ function openCartModal() {
         <div class="cart-name">${esc(p.nama)}</div>
         <div class="cart-sub">${rp(pr.unit)} × ${item.qty} = <strong style="color:var(--ink)">${rp(pr.subtotal)}</strong></div>
         <div class="cart-controls">
-          <div class="qty-control small"><button type="button" class="qty-btn" data-act="cartqty" data-kode="${k}" data-delta="-1" aria-label="Kurangi">−</button><span class="qty-val mono">${item.qty}</span><button type="button" class="qty-btn" data-act="cartqty" data-kode="${k}" data-delta="1" aria-label="Tambah">+</button></div>
+          <div class="qty-control small"><button type="button" class="qty-btn" data-act="cartqty" data-kode="${k}" data-delta="-1" aria-label="Kurangi">−</button><input type="number" class="qty-val mono" value="${item.qty}" min="1" max="${p.stok}" inputmode="numeric" aria-label="Jumlah ${esc(p.nama)}" onchange="setCartQty('${k}', Number(this.value || 1))" /><button type="button" class="qty-btn" data-act="cartqty" data-kode="${k}" data-delta="1" aria-label="Tambah">+</button></div>
           <button type="button" class="btn" data-act="cartpay" data-kode="${k}" data-qty="${item.qty}">Bayar</button>
           <button type="button" class="cart-remove" data-act="cartremove" data-kode="${k}">Hapus</button>
         </div>
@@ -617,7 +626,8 @@ function showCheckoutStep(stepId) {
 function setCheckoutQty(nextQty) {
   const p = STORE.checkout.product;
   if (!p) return;
-  STORE.checkout.qty = Math.min(Math.max(1, nextQty), p.stok);
+  const clean = Math.floor(Number(nextQty) || 1);
+  STORE.checkout.qty = Math.min(Math.max(1, clean), p.stok);
   if (STORE.checkout.voucherCode) applyCheckoutVoucher(true);
   else updateCheckoutSummaryUI();
 }
@@ -641,9 +651,34 @@ function updateCheckoutSummaryUI() {
   document.getElementById("chkProdName").textContent = p.nama;
   document.getElementById("chkProdDesc").textContent = p.deskripsi || "-";
   document.getElementById("chkProdStock").textContent = `${p.stok} ready`;
-  document.getElementById("chkQtyVal").textContent = qty;
+  const qtyEl = document.getElementById("chkQtyVal");
+  if (qtyEl) {
+    qtyEl.value = qty;
+    qtyEl.max = p.stok;
+  }
   document.getElementById("btnQtyMinus").disabled = qty <= 1;
   document.getElementById("btnQtyPlus").disabled = qty >= p.stok;
+
+  const presetWrap = document.getElementById("chkQtyPresets");
+  if (presetWrap) {
+    if (p.stok > 1) {
+      const nums = [5, 10, 25, 50].filter((n) => n < p.stok);
+      const btns = [
+        ...nums.map((n) => ({ label: `${n}x`, val: n })),
+        { label: `Maks (${p.stok})`, val: p.stok },
+      ];
+      presetWrap.hidden = false;
+      presetWrap.innerHTML = btns
+        .map(
+          (b) =>
+            `<button type="button" class="qty-preset-btn ${qty === b.val ? "active" : ""}" onclick="setCheckoutQty(${b.val})">${b.label}</button>`,
+        )
+        .join("");
+    } else {
+      presetWrap.hidden = true;
+      presetWrap.innerHTML = "";
+    }
+  }
 
   const tierBox = document.getElementById("chkTierBox");
   const tierList = document.getElementById("chkTierList");

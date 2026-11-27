@@ -1167,10 +1167,52 @@ body.is-admin .edit-img-btn {
   cursor: not-allowed;
 }
 .qty-val {
-  min-width: 36px;
+  min-width: 44px;
+  width: 52px;
   text-align: center;
   font-weight: 700;
   font-size: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+  -moz-appearance: textfield;
+}
+.qty-val::-webkit-outer-spin-button,
+.qty-val::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.qty-control.small .qty-val {
+  width: 40px;
+  min-width: 34px;
+  font-size: 13px;
+}
+.qty-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 14px;
+}
+.qty-preset-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  min-height: 32px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.qty-preset-btn:hover {
+  background: var(--surface-hover);
+}
+.qty-preset-btn.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
 }
 .qty-control.small .qty-btn {
   width: 34px;
