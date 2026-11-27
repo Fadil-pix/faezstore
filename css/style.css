@@ -3,7 +3,7 @@
    ========================================================================== */
 
 :root {
-  --bg-outer: #f4f4f5;
+  --bg-outer: #ffffff;
   --bg: #ffffff;
   --surface: #f4f4f5;
   --surface-hover: #ebebee;
@@ -24,7 +24,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
   --nav-h: 62px;
-  --maxw: 1120px;
+  --maxw: 100%;
   --pad: 16px;
 }
 
@@ -1540,13 +1540,13 @@ body.is-admin .edit-img-btn {
 /* ---------- Desktop ---------- */
 @media (min-width: 960px) {
   :root {
-    --pad: 32px;
+    --pad: clamp(24px, 3vw, 48px);
   }
   body {
     padding-bottom: 0;
   }
   .app {
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.05);
+    width: 100%;
   }
   .bottom-nav {
     display: none;
@@ -1583,7 +1583,7 @@ body.is-admin .edit-img-btn {
     padding: 40px 40px 34px;
   }
   .product-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
   .chips {
     flex-wrap: wrap;
