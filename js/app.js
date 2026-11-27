@@ -87,6 +87,8 @@ const ICONS = {
   home: '<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/>',
   zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  download:
+    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
   image:
     '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -826,6 +828,32 @@ async function copyTotalNominal() {
       ? `Nominal ${STORE.checkout.qrisTotal} disalin`
       : "Gagal menyalin. Salin manual ya.",
   );
+}
+
+async function downloadQrisImage() {
+  const img = document.getElementById("qrisImg");
+  const src = img?.src;
+  if (!src) return toast("Gambar QRIS belum tersedia.");
+  const filename = `QRIS_FaezStore_${STORE.checkout.qrisTotal || Date.now()}.png`;
+  try {
+    const res = await fetch(src, { mode: "cors" });
+    if (!res.ok) throw new Error("Fetch failed");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 500);
+    toast("QRIS berhasil diunduh");
+  } catch (_) {
+    window.open(src, "_blank", "noopener");
+    toast("Membuka gambar QRIS untuk disimpan.");
+  }
 }
 async function copyDeliveredAccounts(elId) {
   const t = document.getElementById(elId)?.textContent || "";
