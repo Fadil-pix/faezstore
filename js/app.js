@@ -336,8 +336,29 @@ function getFilteredProducts() {
 }
 
 /* ---------- Kartu produk ---------- */
+function resolveProductImgSrc(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (s.startsWith("/uploads/") && window.FAEZ_CONFIG && FAEZ_CONFIG.apiBase) {
+    return `${FAEZ_CONFIG.apiBase.replace(/\/+$/, "")}${s}`;
+  }
+  return s;
+}
+
+function getProductImageUrl(p) {
+  const direct = resolveProductImgSrc(p.image_url);
+  if (direct) return direct;
+  const kat = (p.kategori || "Lainnya").trim().toLowerCase();
+  const sibling = STORE.products.find(
+    (x) =>
+      (x.kategori || "Lainnya").trim().toLowerCase() === kat &&
+      (x.image_url || "").trim(),
+  );
+  return sibling ? resolveProductImgSrc(sibling.image_url) : "";
+}
+
 function photoHtml(p, imgClass = "thumb-img") {
-  const src = (p.image_url || "").trim();
+  const src = getProductImageUrl(p);
   const mono = `<div class="product-monogram">${ic(getCategoryIcon(p.kategori), 24)}<span class="mono">${esc(String(p.kode || "").slice(0, 8))}</span></div>`;
   return (
     mono +
