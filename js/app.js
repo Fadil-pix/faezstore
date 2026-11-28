@@ -674,32 +674,11 @@ function updateCheckoutSummaryUI() {
   document.getElementById("chkProdStock").textContent = `${p.stok} ready`;
   const qtyEl = document.getElementById("chkQtyVal");
   if (qtyEl) {
-    qtyEl.value = qty;
+    if (document.activeElement !== qtyEl) qtyEl.value = qty;
     qtyEl.max = p.stok;
   }
   document.getElementById("btnQtyMinus").disabled = qty <= 1;
   document.getElementById("btnQtyPlus").disabled = qty >= p.stok;
-
-  const presetWrap = document.getElementById("chkQtyPresets");
-  if (presetWrap) {
-    if (p.stok > 1) {
-      const nums = [5, 10, 25, 50].filter((n) => n < p.stok);
-      const btns = [
-        ...nums.map((n) => ({ label: `${n}x`, val: n })),
-        { label: `Maks (${p.stok})`, val: p.stok },
-      ];
-      presetWrap.hidden = false;
-      presetWrap.innerHTML = btns
-        .map(
-          (b) =>
-            `<button type="button" class="qty-preset-btn ${qty === b.val ? "active" : ""}" onclick="setCheckoutQty(${b.val})">${b.label}</button>`,
-        )
-        .join("");
-    } else {
-      presetWrap.hidden = true;
-      presetWrap.innerHTML = "";
-    }
-  }
 
   const tierBox = document.getElementById("chkTierBox");
   const tierList = document.getElementById("chkTierList");

@@ -360,6 +360,7 @@
                 min="1"
                 inputmode="numeric"
                 aria-label="Jumlah beli"
+                oninput="if (this.value !== '') setCheckoutQty(Number(this.value))"
                 onchange="setCheckoutQty(Number(this.value || 1))"
                 onkeydown="if (event.key === 'Enter') { this.blur(); }"
               />
@@ -374,7 +375,6 @@
               </button>
             </div>
           </div>
-          <div id="chkQtyPresets" class="qty-presets" hidden></div>
 
           <div class="field">
             <label for="chkVoucherInput">Kode voucher (opsional)</label>
@@ -725,6 +725,6 @@
 
     <script src="js/qris.js"></script>
     <script src="js/admin.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2"></script>
   </body>
 </html>
