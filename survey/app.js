@@ -51,14 +51,15 @@ async function loadQuestions() {
   try {
     const res = await fetch(`${API_BASE}/questions`);
     const json = await res.json();
-    if (!json.success || !json.data.length) {
+    const list = json.questions || json.data || [];
+    if (!json.success || !list.length) {
       currentGroupTitle.textContent = "Belum ada pertanyaan survei aktif.";
       return;
     }
 
     // Kelompokkan pertanyaan berdasarkan step_group
     const map = new Map();
-    json.data.forEach((q) => {
+    list.forEach((q) => {
       const grp = q.step_group || "Umum";
       if (!map.has(grp)) map.set(grp, []);
       map.get(grp).push(q);
@@ -80,7 +81,7 @@ function renderSidebar() {
     const isDone = idx < CURRENT_STEP;
     return `
       <div class="cat-item ${isActive ? "active" : ""} ${isDone ? "done" : ""}">
-        <span>${g.name}</span>
+        <span>${esc(g.name)}</span>
         <span class="cat-badge">${isDone ? "✓" : g.questions.length}</span>
       </div>
     `;
@@ -257,9 +258,9 @@ dynamicSurveyForm.addEventListener("submit", async (e) => {
     });
     const json = await res.json();
     if (!res.ok || !json.success)
-      throw new Error(json.message || "Gagal mengirim survei.");
+      throw new Error(json.error || json.message || "Gagal mengirim survei.");
 
-    const code = json.voucherCode || "SURVEY15";
+    const code = json.voucher || json.voucherCode || "SURVEY15";
     localStorage.setItem("faez_survey_voucher_v2", code);
     showVoucherScreen(code);
   } catch (err) {

@@ -60,10 +60,23 @@
     />
     <link rel="stylesheet" href="css/style.css" />
 
-        <!-- Favicon untuk Google Search (minimal 48x48 atau 192x192) -->
-    <link rel="icon" type="image/png" sizes="192x192" href="https://faezstore.cloud/assets/icon-192.png" />
-    <link rel="icon" type="image/x-icon" href="https://faezstore.cloud/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="https://faezstore.cloud/assets/apple-touch-icon.png" />
+    <!-- Favicon untuk Google Search (minimal 48x48 atau 192x192) -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="https://faezstore.cloud/assets/icon-192.png"
+    />
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="https://faezstore.cloud/favicon.ico"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="https://faezstore.cloud/assets/apple-touch-icon.png"
+    />
   </head>
   <body>
     <div class="app" id="top">
@@ -364,9 +377,15 @@
                 min="1"
                 inputmode="numeric"
                 aria-label="Jumlah beli"
-                oninput="if (this.value !== '') setCheckoutQty(Number(this.value))"
+                oninput="
+                  if (this.value !== '') setCheckoutQty(Number(this.value));
+                "
                 onchange="setCheckoutQty(Number(this.value || 1))"
-                onkeydown="if (event.key === 'Enter') { this.blur(); }"
+                onkeydown="
+                  if (event.key === 'Enter') {
+                    this.blur();
+                  }
+                "
               />
               <button
                 type="button"
@@ -633,9 +652,10 @@
             />
           </div>
           <div class="field">
-            <label for="invoiceVerifierInput">ID / username Telegram</label>
+            <label for="invoiceVerifierInput">ID Telegram (angka)</label>
             <input
               id="invoiceVerifierInput"
+              inputmode="numeric"
               autocomplete="off"
               placeholder="Wajib jika dari perangkat lain"
               onkeydown="if (event.key === 'Enter') lookupInvoiceById();"
@@ -724,11 +744,9 @@
       </div>
     </div>
 
-
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script src="js/qris.js"></script>
-    <script src="js/admin.js"></script>
     <script src="js/app.js?v=2"></script>
   </body>
 </html>

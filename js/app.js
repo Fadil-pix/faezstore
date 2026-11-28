@@ -24,6 +24,7 @@ let STORE = {
     voucherCode: "",
     discount: 0,
     depositId: null,
+    pollToken: "",
     pollTimer: null,
     countdownTimer: null,
     expiresAt: null,
@@ -665,6 +666,7 @@ function openCheckoutModal(kode, initialQty = 1) {
     voucherCode: "",
     discount: 0,
     depositId: null,
+    pollToken: "",
     pollTimer: null,
     countdownTimer: null,
     expiresAt: null,
@@ -822,11 +824,13 @@ async function createQrisOrder() {
     if (!data.ok) throw new Error(data.error || "Gagal membuat QRIS");
 
     STORE.checkout.depositId = data.deposit_id;
+    STORE.checkout.pollToken = data.poll_token || "";
     STORE.checkout.expiresAt =
       Date.now() + (data.expire_minutes || 15) * 60 * 1000;
     STORE.checkout.qrisTotal = data.total_bayar;
 
-    document.getElementById("qrisImg").src = getQrImageUrl(data.qris, 360);
+    document.getElementById("qrisImg").src =
+      data.qris_data_url || getQrImageUrl(data.qris, 360);
     document.getElementById("qrisNominalAsli").textContent = rp(
       data.nominal_asli,
     );
@@ -873,8 +877,11 @@ async function checkPaymentStatus(silent = false) {
   const depId = STORE.checkout.depositId;
   if (!depId) return;
   try {
+    const qs = STORE.checkout.pollToken
+      ? `?token=${encodeURIComponent(STORE.checkout.pollToken)}`
+      : "";
     const res = await fetch(
-      `${FAEZ_CONFIG.apiBase}/api/store/deposit/${depId}`,
+      `${FAEZ_CONFIG.apiBase}/api/store/deposit/${depId}${qs}`,
     );
     const data = await res.json();
     if (data.ok && data.status === "PAID" && data.transaction) {

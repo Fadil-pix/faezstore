@@ -11,9 +11,6 @@ const FAEZ_CONFIG = {
   storeName: "FaezStore",
   botUsername: "faezstoresbot",
   expireMinutes: 15,
-  // PIN untuk membuka "Mode Kelola Foto" (hanya pengunci tampilan, BUKAN keamanan server).
-  // Ganti dengan PIN milik Anda sebelum di-push.
-  adminPin: "faez123",
   // File foto produk yang dipublikasikan (hasil Ekspor dari Mode Kelola Foto).
   imagesFile: "data/product-images.json",
   apiBase: IS_LOCAL_HOST ? "" : "https://api.zientax.my.id",
