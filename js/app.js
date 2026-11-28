@@ -958,7 +958,7 @@ async function copyDeliveredAccounts(elId) {
 function downloadInvoiceTxt(trx = STORE.currentInvoice) {
   if (!trx) return;
   const lines = [
-    `BUKTI PEMBELIAN — ${STORE.storeName}`,
+    `BUKTI PEMBELIAN - ${STORE.storeName}`,
     `Invoice : ${trx.trx_id}`,
     `Produk  : ${trx.nama_produk || trx.kode_produk} (${trx.qty || 1}x)`,
     `Total   : ${rp(trx.harga)}`,
@@ -1126,7 +1126,7 @@ function renderInvoiceDetail(inv) {
           <button type="button" class="btn btn-block" data-act="rate" data-trx="${esc(inv.trx_id)}">Aktifkan garansi resmi</button>
         </div>`
         : `<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-          <div style="font-size:13px;color:var(--green);margin-bottom:10px">✓ Garansi aktif — ulasan: “${esc(inv.review || "-")}”</div>
+          <div style="font-size:13px;color:var(--green);margin-bottom:10px">✓ Garansi aktif, ulasan: “${esc(inv.review || "-")}”</div>
           <button type="button" class="btn-outline btn-block danger" data-act="complainbox">Lapor masalah akun</button>
           <div id="complaintBox" hidden style="margin-top:10px">
             <div class="field"><label for="complaintInput">Jelaskan kendalanya</label><textarea id="complaintInput" placeholder="Contoh: akun tidak bisa login sejak tadi pagi"></textarea></div>

@@ -9,8 +9,8 @@
   --surface-hover: #ebebee;
   --ink: #111111;
   --ink-soft: #27272a;
-  --muted: #71717a;
-  --dim: #a1a1aa;
+  --muted: #52525b;
+  --dim: #666670;
   --border: #e4e4e7;
   --border-light: #f1f1f3;
   --danger: #ef4444;
@@ -76,6 +76,10 @@ button {
   font: inherit;
   color: inherit;
   touch-action: manipulation;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 img {
   max-width: 100%;
@@ -167,8 +171,8 @@ h3 {
 }
 
 .icon-btn {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: #fff;
@@ -183,8 +187,8 @@ h3 {
   background: var(--surface);
 }
 .close-btn {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex: none;
   border-radius: 50%;
   border: 1px solid var(--border);
@@ -408,6 +412,7 @@ body.is-admin .admin-only {
 }
 .search-box:focus-within {
   border-color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.14);
   color: var(--ink);
 }
 .search-box input {
@@ -701,7 +706,7 @@ body.is-admin .edit-img-btn {
 }
 .card-actions .btn,
 .card-actions .btn-outline {
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 12px;
   font-size: 13px;
 }
@@ -711,7 +716,7 @@ body.is-admin .edit-img-btn {
 }
 .card-actions .btn-icon {
   flex: none;
-  width: 42px;
+  width: 44px;
   padding: 0;
 }
 
@@ -772,7 +777,7 @@ body.is-admin .edit-img-btn {
 .track-card p {
   margin-top: 6px;
   font-size: 13px;
-  color: #a1a1aa;
+  color: #b4b4bc;
 }
 .track-form {
   display: flex;
@@ -780,6 +785,9 @@ body.is-admin .edit-img-btn {
   background: #fff;
   border-radius: var(--radius-pill);
   padding: 4px;
+}
+.track-form:focus-within {
+  box-shadow: 0 0 0 2px #fff;
 }
 .track-form input {
   flex: 1;
@@ -795,12 +803,17 @@ body.is-admin .edit-img-btn {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  padding: 8px var(--pad) 24px;
+  margin-top: 8px;
+  padding: 24px var(--pad) 28px;
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  border-top: 1px solid var(--border-light);
-  padding-top: 22px;
+  gap: 18px;
+}
+.footer-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 .footer-brand {
   display: flex;
@@ -808,41 +821,53 @@ body.is-admin .edit-img-btn {
   gap: 10px;
 }
 .footer-brand img {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex: none;
 }
 .footer-brand strong {
   display: block;
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
 }
 .footer-brand span {
-  font-size: 12px;
+  display: block;
+  font-size: 12.5px;
   color: var(--muted);
 }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  align-items: center;
+  gap: 4px 18px;
 }
 .footer-links a,
 .footer-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   background: none;
   border: none;
-  padding: 6px 0;
-  font-size: 13px;
+  padding: 6px 2px;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--muted);
   cursor: pointer;
+  transition: color 0.15s ease;
 }
 .footer-links a:hover,
 .footer-links button:hover {
   color: var(--ink);
 }
-.footer-links .admin-link {
-  color: var(--dim);
-}
-.footer-copy {
-  font-size: 12px;
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-light);
+  font-size: 12.5px;
   color: var(--dim);
 }
 
@@ -1574,14 +1599,28 @@ body.is-admin .edit-img-btn {
     padding-bottom: 22px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
   }
+  .footer-main {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
   .footer-links {
-    gap: 6px 22px;
+    gap: 6px 24px;
+    justify-content: flex-end;
+  }
+  .footer-bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
   }
 }
 
 /* ---------- Desktop ---------- */
 @media (min-width: 960px) {
   :root {
+    --maxw: 1280px;
     --pad: clamp(24px, 3vw, 48px);
   }
   body {
@@ -1604,11 +1643,12 @@ body.is-admin .edit-img-btn {
   .top-nav button {
     background: none;
     border: none;
+    min-height: 44px;
     font-size: 14px;
     font-weight: 500;
     color: var(--muted);
     cursor: pointer;
-    padding: 6px 0;
+    padding: 8px 4px;
   }
   .top-nav button:hover,
   .top-nav button.active {
@@ -1632,15 +1672,6 @@ body.is-admin .edit-img-btn {
     overflow: visible;
     margin: 12px 0 0;
     padding: 2px 0 6px;
-  }
-  .site-footer {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .footer-copy {
-    width: 100%;
   }
 }
 
