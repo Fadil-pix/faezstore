@@ -179,41 +179,95 @@ function formatCountdownShort(endAt) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-async function loadStoreData() {
+const STORE_AUTOREFRESH_MS = 15000;
+let storeRefreshInFlight = false;
+let storeLastRefreshAt = 0;
+let storeLastDataHash = "";
+
+function computeStoreDataHash(payload) {
   try {
-    const res = await fetch(`${FAEZ_CONFIG.apiBase}/api/store/catalog`, {
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) throw new Error("Fallback local");
-    const data = await res.json();
-    if (!data.ok) throw new Error("Invalid catalog");
-
-    STORE.isLiveBackend = true;
-    STORE.storeName = data.storeName || FAEZ_CONFIG.storeName;
-    STORE.botUsername = data.botUsername || FAEZ_CONFIG.botUsername;
-    STORE.products = data.products || [];
-    STORE.vouchers = data.vouchers || [];
-    STORE.reviews = data.reviews || [];
-    document.getElementById("connDot").style.background = "#059669";
+    return JSON.stringify(payload);
   } catch (_) {
-    STORE.isLiveBackend = false;
-    const local = getLocalStoreData();
-    STORE.storeName = local.storeName || FAEZ_CONFIG.storeName;
-    STORE.products = local.products || [];
-    STORE.vouchers = local.vouchers || [];
-    STORE.reviews = local.reviews || [];
-    document.getElementById("connDot").style.background = "#a1a1aa";
+    return "";
   }
+}
 
-  document.getElementById("storeTitle").textContent = STORE.storeName;
-  const botUrl = `https://t.me/${STORE.botUsername}`;
-  const b1 = document.getElementById("botTopLink");
-  const b2 = document.getElementById("botFooterLink");
-  if (b1) b1.href = botUrl;
-  if (b2) b2.href = botUrl;
+async function loadStoreData(silent = false) {
+  if (storeRefreshInFlight) return;
+  storeRefreshInFlight = true;
+  let dataChanged = false;
 
-  loadCart();
-  renderGrid();
+  try {
+    try {
+      const res = await fetch(`${FAEZ_CONFIG.apiBase}/api/store/catalog`, {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error("Fallback local");
+      const data = await res.json();
+      if (!data.ok) throw new Error("Invalid catalog");
+
+      const nextHash = computeStoreDataHash({
+        storeName: data.storeName || FAEZ_CONFIG.storeName,
+        botUsername: data.botUsername || FAEZ_CONFIG.botUsername,
+        products: data.products || [],
+        vouchers: data.vouchers || [],
+        reviews: data.reviews || [],
+      });
+      dataChanged = nextHash !== storeLastDataHash;
+      storeLastDataHash = nextHash;
+
+      STORE.isLiveBackend = true;
+      STORE.storeName = data.storeName || FAEZ_CONFIG.storeName;
+      STORE.botUsername = data.botUsername || FAEZ_CONFIG.botUsername;
+      STORE.products = data.products || [];
+      STORE.vouchers = data.vouchers || [];
+      STORE.reviews = data.reviews || [];
+      document.getElementById("connDot").style.background = "#059669";
+    } catch (_) {
+      if (silent && STORE.isLiveBackend) {
+        document.getElementById("connDot").style.background = "#a1a1aa";
+        return;
+      }
+      STORE.isLiveBackend = false;
+      const local = getLocalStoreData();
+      const nextHash = computeStoreDataHash({
+        storeName: local.storeName || FAEZ_CONFIG.storeName,
+        botUsername: FAEZ_CONFIG.botUsername,
+        products: local.products || [],
+        vouchers: local.vouchers || [],
+        reviews: local.reviews || [],
+      });
+      dataChanged = nextHash !== storeLastDataHash;
+      storeLastDataHash = nextHash;
+
+      STORE.storeName = local.storeName || FAEZ_CONFIG.storeName;
+      STORE.products = local.products || [];
+      STORE.vouchers = local.vouchers || [];
+      STORE.reviews = local.reviews || [];
+      document.getElementById("connDot").style.background = "#a1a1aa";
+    }
+
+    if (!silent || dataChanged) {
+      document.getElementById("storeTitle").textContent = STORE.storeName;
+      const botUrl = `https://t.me/${STORE.botUsername}`;
+      const b1 = document.getElementById("botTopLink");
+      const b2 = document.getElementById("botFooterLink");
+      if (b1) b1.href = botUrl;
+      if (b2) b2.href = botUrl;
+
+      if (!silent) loadCart();
+      renderGrid();
+    }
+  } finally {
+    storeRefreshInFlight = false;
+    storeLastRefreshAt = Date.now();
+  }
+}
+
+function shouldSkipStoreAutoRefresh() {
+  if (document.visibilityState !== "visible") return true;
+  if (document.querySelector(".modal-bg.open")) return true;
+  return false;
 }
 
 /* ---------- Filter, kategori & pencarian ---------- */
@@ -1341,8 +1395,21 @@ function syncTopbarHeight() {
 }
 window.addEventListener("resize", syncTopbarHeight);
 
+document.addEventListener("visibilitychange", () => {
+  if (
+    document.visibilityState === "visible" &&
+    Date.now() - storeLastRefreshAt >= 5000 &&
+    !shouldSkipStoreAutoRefresh()
+  ) {
+    loadStoreData(true);
+  }
+});
+
 document.addEventListener("DOMContentLoaded", () => {
   hydrateIcons();
   syncTopbarHeight();
   loadStoreData();
+  setInterval(() => {
+    if (!shouldSkipStoreAutoRefresh()) loadStoreData(true);
+  }, STORE_AUTOREFRESH_MS);
 });
